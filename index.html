@@ -3,156 +3,116 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>يوغي ضد كايبا</title>
+<title>التنين المجسم</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;color:#fff;font-family:sans-serif;text-align:center;background:url(image_2.jpg) center/cover fixed;min-height:100vh;overflow-x:hidden}
-#shade{background:#0006;min-height:100vh;padding:6px;position:relative;z-index:2}
-#fire{position:fixed;inset:0;z-index:1;pointer-events:none}
-.bar{background:#000c;border:2px solid gold;border-radius:12px;padding:5px;margin:4px;font-size:18px;box-shadow:0 0 15px #f90}
-.row{display:flex;justify-content:space-between;align-items:flex-end;perspective:600px}
-.player{width:74px;height:118px;background-image:url(image_1.jpg);background-size:200% 100%;border-radius:12px;box-shadow:0 18px 18px #000c;transform:rotateY(-14deg)}
-#yugi{background-position:0% 0}
-#kaiba{background-position:100% 0;transform:rotateY(14deg)}
-.stage{position:relative;width:170px}
-.ground{width:150px;height:34px;margin:-16px auto 0;background:radial-gradient(ellipse,#f60d,#f003 60%,transparent 72%);border-radius:50%;filter:blur(2px)}
-.monster{width:158px;height:148px;margin:auto;border-radius:16px;background-color:#000;box-shadow:0 22px 22px #000d,0 0 32px #29b6f6,0 0 60px #f60;transform:rotateX(9deg);animation:float 2.6s ease-in-out infinite;position:relative;z-index:2}
-@keyframes float{50%{transform:rotateX(9deg) translateY(-11px)}}
-.sheet{background-image:url(image_3.jpg);background-size:300% 200%}
-.dragon{background-image:url(image.jpg);background-size:cover;background-position:center}
-#enemyMonster{width:128px;height:118px;box-shadow:0 20px 20px #000d,0 0 32px #f00,0 0 60px #f60}
-.rise{animation:rise 1.15s ease-out!important}
-@keyframes rise{0%{transform:translateY(135px) scale(.55);opacity:0;filter:brightness(.2)}55%{opacity:1;filter:brightness(2.4)}100%{transform:rotateX(9deg) translateY(0) scale(1);filter:brightness(1)}}
-#msg{font-size:18px;color:#ffd700;text-shadow:2px 2px #000,0 0 12px #f60;min-height:28px;margin:4px}
-.card{display:inline-block;width:62px;background:linear-gradient(#7a4a00,#c9930a);border:2px solid gold;border-radius:10px;padding:4px 2px;margin:2px;font-size:12px;cursor:pointer;vertical-align:top;box-shadow:0 0 10px #f90}
-.card .pic{height:48px;border-radius:6px;background-color:#000}
-button{background:linear-gradient(#f60,#c00);color:#fff;border:0;border-radius:12px;padding:12px 34px;font-size:20px;margin:6px;box-shadow:0 6px 0 #700,0 0 25px #f60}
-#beam{position:fixed;left:50%;top:20%;width:28px;height:0;margin-left:-14px;background:linear-gradient(#fff,#ff0,#f60,#f00);border-radius:20px;box-shadow:0 0 38px #f60,0 0 75px #f00;z-index:5;pointer-events:none;transition:height .18s}
-#boom{position:fixed;left:50%;top:23%;font-size:0;transform:translate(-50%,-50%);z-index:6;pointer-events:none;transition:font-size .25s}
-.shake{animation:s .45s!important}
-@keyframes s{20%{transform:translateX(-13px) rotate(-4deg)}60%{transform:translateX(13px) rotate(4deg)}}
-.lunge{animation:l .55s!important}
-@keyframes l{50%{transform:translateY(-62px) scale(1.17)}}
-.flash{filter:brightness(3) saturate(2)}
+body{margin:0;background:#050510;color:#fff;font-family:sans-serif;text-align:center;overflow:hidden}
+#msg{position:fixed;top:10px;left:0;right:0;font-size:20px;color:#ffd700;text-shadow:2px 2px #000;z-index:3}
+#btns{position:fixed;bottom:18px;left:0;right:0;z-index:3}
+button{background:linear-gradient(#f60,#c00);color:#fff;border:0;border-radius:12px;padding:14px 26px;font-size:19px;margin:4px;box-shadow:0 0 22px #f60}
+canvas{display:block}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
-<canvas id="fire"></canvas>
-<div id="beam"></div>
-<div id="boom">💥</div>
-<div id="shade">
-<div class="bar">كايبا: <span id="eLP">4000</span></div>
-<div class="row"><div class="player" id="kaiba"></div>
-<div class="stage"><div class="monster sheet" id="enemyMonster" style="background-position:50% 100%"></div><div class="ground"></div></div>
-<div style="width:74px"></div></div>
-<div id="msg">يوغي، اختار كارت تستدعيه</div>
-<div class="row"><div style="width:74px"></div>
-<div class="stage"><div class="monster" id="myMonster" style="visibility:hidden"></div><div class="ground"></div></div>
-<div class="player" id="yugi"></div></div>
-<div class="bar">يوغي: <span id="pLP">4000</span></div>
-<div id="hand"></div>
-<button onclick="attack()">🔥 هجوم</button>
+<div id="msg">اسحب بصوبعك عشان تلف حوالين التنين</div>
+<div id="btns">
+<button onclick="summon()">🐉 استدعاء من تحت الأرض</button>
+<button onclick="attack()">🔥 نفس النار</button>
 </div>
 <script>
-let pLP=4000,eLP=4000,myAtk=0,enemyAtk=2500,myTurn=true,power="",shield=false;
-let cards=[
- ["التنين الأزرق",3000,"dragon","center","fire","نفس النار: بيضرب مرتين 🔥"],
- ["الفارس",2400,"sheet","0% 0%","shield","الدرع: بيحميك من الخسارة مرة 🛡️"],
- ["الساحر",2600,"sheet","50% 0%","bolt","الصاعقة: بتضعف وحش كايبا 700 ⚡"],
- ["الأسد",2000,"sheet","100% 0%","roar","الزئير: بينقص قوة كايبا 500 🦁"],
- ["الذئب",1800,"sheet","0% 100%","speed","هجوم خاطف: +800 قوة 🐺"]];
-let hand=document.getElementById("hand");
-cards.forEach(c=>{
- let d=document.createElement("div");d.className="card";
- d.innerHTML='<div class="pic '+c[2]+'" style="background-position:'+c[3]+'"></div>'+c[0]+"<br>"+c[1];
- d.onclick=()=>{if(!myTurn)return;myAtk=c[1];power=c[4];shield=(power=="shield");
-  if(power=="bolt")enemyAtk-=700;
-  if(power=="roar")enemyAtk-=500;
-  if(power=="speed")myAtk+=800;
-  let m=document.getElementById("myMonster");
-  m.className="monster "+c[2];m.style.backgroundPosition=c[3];m.style.visibility="visible";
-  void m.offsetWidth;m.classList.add("rise");
-  burst();rumble();fireSound(1.2);
-  if(navigator.vibrate)navigator.vibrate([80,50,160]);
-  msg(c[0]+" طلع من تحت الأرض! قوته الخاصة: "+c[5]);};
- hand.appendChild(d);
+let scene=new THREE.Scene();
+scene.background=new THREE.Color(0x050510);
+scene.fog=new THREE.Fog(0x050510,18,42);
+let camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);
+let renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x8899ff,.55));
+let sun=new THREE.DirectionalLight(0xffffff,1.1);
+sun.position.set(6,12,6);sun.castShadow=true;scene.add(sun);
+let fireLight=new THREE.PointLight(0xff6600,1.6,16);
+fireLight.position.set(0,1.2,3.4);scene.add(fireLight);
+
+// الحلبة
+let arena=new THREE.Mesh(
+ new THREE.CylinderGeometry(6.4,7,.7,48),
+ new THREE.MeshStandardMaterial({color:0x2a2a44,roughness:.35,metalness:.65}));
+arena.position.y=-.35;arena.receiveShadow=true;scene.add(arena);
+[5.6,4.2,2.6].forEach((r,i)=>{
+ let ring=new THREE.Mesh(
+  new THREE.TorusGeometry(r,.055,10,80),
+  new THREE.MeshBasicMaterial({color:i==1?0xff6600:0x29b6f6}));
+ ring.rotation.x=Math.PI/2;ring.position.y=.03;scene.add(ring);
 });
-function msg(t){document.getElementById("msg").textContent=t}
-function update(){document.getElementById("pLP").textContent=pLP;document.getElementById("eLP").textContent=eLP}
-let AC;
-function audio(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();return AC}
-function fireSound(t){
- try{let a=audio(),len=a.sampleRate*t,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);
- for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
- let src=a.createBufferSource();src.buffer=buf;
- let f=a.createBiquadFilter();f.type="lowpass";
- f.frequency.setValueAtTime(400,a.currentTime);
- f.frequency.exponentialRampToValueAtTime(3800,a.currentTime+t*.35);
- f.frequency.exponentialRampToValueAtTime(180,a.currentTime+t);
- let g=a.createGain();g.gain.setValueAtTime(.001,a.currentTime);
- g.gain.exponentialRampToValueAtTime(.7,a.currentTime+t*.3);
- g.gain.exponentialRampToValueAtTime(.01,a.currentTime+t);
- src.connect(f);f.connect(g);g.connect(a.destination);src.start();}catch(e){}
+for(let i=0;i<12;i++){
+ let a=i/12*Math.PI*2;
+ let pillar=new THREE.Mesh(
+  new THREE.CylinderGeometry(.16,.22,3.4,10),
+  new THREE.MeshStandardMaterial({color:0x444466,metalness:.7,roughness:.3}));
+ pillar.position.set(Math.cos(a)*7.6,1.7,Math.sin(a)*7.6);
+ scene.add(pillar);
+ let orb=new THREE.Mesh(new THREE.SphereGeometry(.24,14,14),
+  new THREE.MeshBasicMaterial({color:0xff7700}));
+ orb.position.set(Math.cos(a)*7.6,3.65,Math.sin(a)*7.6);
+ scene.add(orb);
 }
-function rumble(){
- try{let a=audio(),o=a.createOscillator(),g=a.createGain();
- o.type="sine";o.frequency.setValueAtTime(75,a.currentTime);
- o.frequency.exponentialRampToValueAtTime(32,a.currentTime+1.1);
- g.gain.setValueAtTime(.6,a.currentTime);g.gain.exponentialRampToValueAtTime(.01,a.currentTime+1.1);
- o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+1.1);}catch(e){}
+
+// التنين المجسم
+let dragon=new THREE.Group();
+let skin=new THREE.MeshStandardMaterial({color:0xdfe9ff,roughness:.32,metalness:.25});
+let blue=new THREE.MeshStandardMaterial({color:0x2f6fe4,roughness:.3,metalness:.35});
+function part(geo,mat,x,y,z,rx,ry,rz){
+ let m=new THREE.Mesh(geo,mat);
+ m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);
+ m.castShadow=true;dragon.add(m);return m;
 }
-function hit(times){
- let m=document.getElementById("myMonster"),e=document.getElementById("enemyMonster"),b=document.getElementById("beam"),bo=document.getElementById("boom");
- m.classList.add("lunge");fireSound(1);
- setTimeout(()=>{b.style.height=(innerHeight*.32)+"px"},190);
- setTimeout(()=>{b.style.height="0";bo.style.fontSize="145px";e.classList.add("shake","flash");burst();rumble();
-  if(navigator.vibrate)navigator.vibrate(220);},440);
- setTimeout(()=>{bo.style.fontSize="0";m.classList.remove("lunge");e.classList.remove("shake","flash");
-  if(times>1)setTimeout(()=>hit(times-1),250);},920);
-}
-function attack(){
- if(!myTurn)return;
- if(myAtk==0){msg("استدعي وحش الأول يا يوغي!");return}
- myTurn=false;
- hit(power=="fire"?2:1);
- let dmg=myAtk-enemyAtk;
- if(power=="fire"&&dmg>0)dmg*=2;
- setTimeout(()=>{
-  if(dmg>0){eLP-=dmg;msg("🔥 كسرت وحش كايبا! خسر "+dmg)}
-  else if(dmg<0){
-   if(shield){shield=false;msg("🛡️ درع الفارس حماك! ما خسرتش حاجة")}
-   else{pLP+=dmg;msg("😖 كايبا كسر وحشك! خسرت "+(-dmg))}}
-  else msg("تعادل!");
-  update();
-  if(eLP<=0){msg("🏆 يوغي كسب المبارزة!");burst();return}
-  if(pLP<=0){msg("💀 كايبا كسب... حاول تاني");return}
-  setTimeout(enemyTurn,1400);
- },power=="fire"?2100:1000);
-}
-function enemyTurn(){
- let opts=[[1800,"0% 100%"],[2200,"100% 0%"],[2500,"50% 100%"],[2800,"50% 0%"],[3200,"100% 100%"]];
- let o=opts[Math.floor(Math.random()*5)];enemyAtk=o[0];
- let e=document.getElementById("enemyMonster");e.style.backgroundPosition=o[1];
- e.classList.remove("rise");void e.offsetWidth;e.classList.add("rise");
- rumble();fireSound(.8);
- msg("كايبا استدعى وحش قوة "+enemyAtk+"! دورك يا يوغي");
- myTurn=true;myAtk=0;power="";
-}
-let cv=document.getElementById("fire"),ctx=cv.getContext("2d"),ps=[];
-function size(){cv.width=innerWidth;cv.height=innerHeight}
-size();addEventListener("resize",size);
-function spark(big){ps.push({x:big?cv.width/2+(Math.random()-.5)*220:Math.random()*cv.width,y:big?cv.height*.32:cv.height+10,r:big?4+Math.random()*7:2+Math.random()*5,v:1.5+Math.random()*3.5,d:(Math.random()-.5)*1.8,l:1})}
-function burst(){for(let i=0;i<80;i++)spark(true)}
-setInterval(()=>spark(false),45);
-(function loop(){
- ctx.clearRect(0,0,cv.width,cv.height);
- ps=ps.filter(p=>p.l>0);
- ps.forEach(p=>{p.y-=p.v;p.x+=p.d;p.l-=.012;
-  ctx.beginPath();ctx.arc(p.x,p.y,p.r*p.l,0,7);
-  ctx.fillStyle="rgba(255,"+Math.floor(90+130*p.l)+",0,"+(p.l*.85)+")";
-  ctx.shadowBlur=18;ctx.shadowColor="#f60";ctx.fill();});
- requestAnimationFrame(loop);
-})();
-</script>
-</body>
-</html>
+let body=part(new THREE.SphereGeometry(1.15,28,22),skin,0,1.75,0);
+body.scale.set(1,.92,1.55);
+// رقبة من قطع
+for(let i=0;i<4;i++)
+ part(new THREE.SphereGeometry(.52-i*.055,18,14),skin,0,2.25+i*.42,.95+i*.34);
+// الراس
+let head=new THREE.Group();head.position.set(0,4.15,2.45);dragon.add(head);
+let skull=new THREE.Mesh(new THREE.SphereGeometry(.52,22,18),skin);
+skull.scale.set(.85,.8,1.25);skull.castShadow=true;head.add(skull);
+let snout=new THREE.Mesh(new THREE.ConeGeometry(.34,.95,16),skin);
+snout.rotation.x=Math.PI/2;snout.position.set(0,-.08,.78);head.add(snout);
+let jaw=new THREE.Mesh(new THREE.ConeGeometry(.25,.8,14),blue);
+jaw.rotation.x=Math.PI/2;jaw.position.set(0,-.34,.62);head.add(jaw);
+[-1,1].forEach(s=>{
+ let eye=new THREE.Mesh(new THREE.SphereGeometry(.1,12,12),
+  new THREE.MeshBasicMaterial({color:0x33ccff}));
+ eye.position.set(.34*s,.16,.38);head.add(eye);
+ let horn=new THREE.Mesh(new THREE.ConeGeometry(.11,.85,10),blue);
+ horn.position.set(.3*s,.48,-.25);horn.rotation.x=-.75;horn.rotation.z=-.3*s;head.add(horn);
+ for(let t=0;t<4;t++){
+  let tooth=new THREE.Mesh(new THREE.ConeGeometry(.045,.2,8),
+   new THREE.MeshBasicMaterial({color:0xffffff}));
+  tooth.rotation.x=Math.PI;tooth.position.set(.17*s,-.3,.35+t*.22);head.add(tooth);
+ }
+});
+// شوك الضهر
+for(let i=0;i<7;i++)
+ part(new THREE.ConeGeometry(.17,.62,10),blue,0,2.65-i*.13,1.05-i*.48,-.35,0,0);
+// الجناحات
+let wings=[];
+[-1,1].forEach(s=>{
+ let wing=new THREE.Group();wing.position.set(.75*s,2.55,.35);dragon.add(wing);
+ let shape=new THREE.Shape();
+ shape.moveTo(0,0);shape.lineTo(2.9*s,1.25);shape.lineTo(2.25*s,.15);
+ shape.lineTo(3.05*s,-.55);shape.lineTo(1.35*s,-.75);shape.lineTo(0,-.45);shape.lineTo(0,0);
+ let membrane=new THREE.Mesh(new THREE.ShapeGeometry(shape),
+  new THREE.MeshStandardMaterial({color:0x7fb2ff,side:THREE.DoubleSide,transparent:true,opacity:.88,roughness:.4}));
+ membrane.castShadow=true;wing.add(membrane);
+ let bone=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,3.2,10),blue);
+ bone.rotation.z=s*1.18;bone.position.set(1.35*s,.58,0);wing.add(bone);
+ wings.push({wing,s});
+});
+// الرجلين والمخالب
+[[-.72,.75],[.72,.75],[-.78,-.85],[.78,-.85]].forEach(p=>{
+ part(new THREE.CylinderGeometry(.3,.22,1.35,14),skin,p[0],.78,p[1]);
+ part(new THREE.SphereGeometry(.34,14,12),skin,p[0],.18,p[1]+.12);
+ for(let c=-1;c<=1;c++)
+  part(new THREE.ConeGeometry(.07,.42,8),blue,p[0]+c*.2,.12
