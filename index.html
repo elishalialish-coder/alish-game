@@ -7,30 +7,33 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#fff;font-family:sans-serif;text-align:center;background:url(image_2.jpg) center/cover fixed;min-height:100vh;overflow-x:hidden}
-#shade{background:#0007;min-height:100vh;padding:8px;position:relative;z-index:2}
+#shade{background:#0006;min-height:100vh;padding:6px;position:relative;z-index:2}
 #fire{position:fixed;inset:0;z-index:1;pointer-events:none}
-.bar{background:#000c;border:2px solid gold;border-radius:12px;padding:7px;margin:5px;font-size:20px;box-shadow:0 0 15px #f90}
-.row{display:flex;justify-content:space-between;align-items:flex-end}
-.player{width:92px;height:150px;background-image:url(image_1.jpg);background-size:200% 100%;border-radius:12px;box-shadow:0 0 22px #000}
+.bar{background:#000c;border:2px solid gold;border-radius:12px;padding:5px;margin:4px;font-size:18px;box-shadow:0 0 15px #f90}
+.row{display:flex;justify-content:space-between;align-items:flex-end;perspective:600px}
+.player{width:74px;height:118px;background-image:url(image_1.jpg);background-size:200% 100%;border-radius:12px;box-shadow:0 18px 18px #000c;transform:rotateY(-14deg)}
 #yugi{background-position:0% 0}
-#kaiba{background-position:100% 0}
-.monster{width:190px;height:190px;margin:auto;border-radius:16px;background-color:#000;box-shadow:0 0 35px #29b6f6,0 0 70px #f60;animation:float 2.5s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-13px)}}
+#kaiba{background-position:100% 0;transform:rotateY(14deg)}
+.stage{position:relative;width:170px}
+.ground{width:150px;height:34px;margin:-16px auto 0;background:radial-gradient(ellipse,#f60d,#f003 60%,transparent 72%);border-radius:50%;filter:blur(2px)}
+.monster{width:158px;height:148px;margin:auto;border-radius:16px;background-color:#000;box-shadow:0 22px 22px #000d,0 0 32px #29b6f6,0 0 60px #f60;transform:rotateX(9deg);animation:float 2.6s ease-in-out infinite;position:relative;z-index:2}
+@keyframes float{50%{transform:rotateX(9deg) translateY(-11px)}}
 .sheet{background-image:url(image_3.jpg);background-size:300% 200%}
 .dragon{background-image:url(image.jpg);background-size:cover;background-position:center}
-#enemyMonster{width:150px;height:150px;box-shadow:0 0 35px #f00,0 0 70px #f60}
-#msg{font-size:20px;color:#ffd700;text-shadow:2px 2px #000,0 0 12px #f60;min-height:32px;margin:6px}
-.card{display:inline-block;width:66px;background:linear-gradient(#7a4a00,#c9930a);border:2px solid gold;border-radius:10px;padding:5px 3px;margin:3px;font-size:13px;cursor:pointer;vertical-align:top;box-shadow:0 0 10px #f90}
-.card .pic{height:56px;border-radius:6px;background-color:#000}
-button{background:linear-gradient(#f60,#c00);color:#fff;border:0;border-radius:12px;padding:14px 42px;font-size:22px;margin:8px;box-shadow:0 6px 0 #700,0 0 25px #f60}
-#beam{position:fixed;left:50%;top:52%;width:26px;height:0;margin-left:-13px;background:linear-gradient(#fff,#ff0,#f60,#f00);border-radius:20px;box-shadow:0 0 35px #f60,0 0 70px #f00;z-index:5;pointer-events:none;transition:height .18s}
-#boom{position:fixed;left:50%;top:24%;font-size:0;transform:translate(-50%,-50%);z-index:6;pointer-events:none;transition:font-size .25s}
-.shake{animation:s .45s}
-@keyframes s{20%{transform:translateX(-12px) rotate(-3deg)}60%{transform:translateX(12px) rotate(3deg)}}
-.lunge{animation:l .55s}
-@keyframes l{50%{transform:translateY(-70px) scale(1.16)}}
-.flash{animation:f .35s}
-@keyframes f{50%{filter:brightness(3) saturate(2)}}
+#enemyMonster{width:128px;height:118px;box-shadow:0 20px 20px #000d,0 0 32px #f00,0 0 60px #f60}
+.rise{animation:rise 1.15s ease-out!important}
+@keyframes rise{0%{transform:translateY(135px) scale(.55);opacity:0;filter:brightness(.2)}55%{opacity:1;filter:brightness(2.4)}100%{transform:rotateX(9deg) translateY(0) scale(1);filter:brightness(1)}}
+#msg{font-size:18px;color:#ffd700;text-shadow:2px 2px #000,0 0 12px #f60;min-height:28px;margin:4px}
+.card{display:inline-block;width:62px;background:linear-gradient(#7a4a00,#c9930a);border:2px solid gold;border-radius:10px;padding:4px 2px;margin:2px;font-size:12px;cursor:pointer;vertical-align:top;box-shadow:0 0 10px #f90}
+.card .pic{height:48px;border-radius:6px;background-color:#000}
+button{background:linear-gradient(#f60,#c00);color:#fff;border:0;border-radius:12px;padding:12px 34px;font-size:20px;margin:6px;box-shadow:0 6px 0 #700,0 0 25px #f60}
+#beam{position:fixed;left:50%;top:20%;width:28px;height:0;margin-left:-14px;background:linear-gradient(#fff,#ff0,#f60,#f00);border-radius:20px;box-shadow:0 0 38px #f60,0 0 75px #f00;z-index:5;pointer-events:none;transition:height .18s}
+#boom{position:fixed;left:50%;top:23%;font-size:0;transform:translate(-50%,-50%);z-index:6;pointer-events:none;transition:font-size .25s}
+.shake{animation:s .45s!important}
+@keyframes s{20%{transform:translateX(-13px) rotate(-4deg)}60%{transform:translateX(13px) rotate(4deg)}}
+.lunge{animation:l .55s!important}
+@keyframes l{50%{transform:translateY(-62px) scale(1.17)}}
+.flash{filter:brightness(3) saturate(2)}
 </style>
 </head>
 <body>
@@ -39,73 +42,107 @@ button{background:linear-gradient(#f60,#c00);color:#fff;border:0;border-radius:1
 <div id="boom">💥</div>
 <div id="shade">
 <div class="bar">كايبا: <span id="eLP">4000</span></div>
-<div class="row"><div class="player" id="kaiba"></div><div class="monster sheet" id="enemyMonster" style="background-position:50% 100%"></div><div style="width:92px"></div></div>
+<div class="row"><div class="player" id="kaiba"></div>
+<div class="stage"><div class="monster sheet" id="enemyMonster" style="background-position:50% 100%"></div><div class="ground"></div></div>
+<div style="width:74px"></div></div>
 <div id="msg">يوغي، اختار كارت تستدعيه</div>
-<div class="row"><div style="width:92px"></div><div class="monster" id="myMonster" style="visibility:hidden"></div><div class="player" id="yugi"></div></div>
+<div class="row"><div style="width:74px"></div>
+<div class="stage"><div class="monster" id="myMonster" style="visibility:hidden"></div><div class="ground"></div></div>
+<div class="player" id="yugi"></div></div>
 <div class="bar">يوغي: <span id="pLP">4000</span></div>
 <div id="hand"></div>
-<button onclick="attack()">🔥 هجوم ناري</button>
+<button onclick="attack()">🔥 هجوم</button>
 </div>
 <script>
-let pLP=4000,eLP=4000,myAtk=0,enemyAtk=2500,myTurn=true;
+let pLP=4000,eLP=4000,myAtk=0,enemyAtk=2500,myTurn=true,power="",shield=false;
 let cards=[
- ["التنين الأزرق",3000,"dragon","center"],
- ["الفارس",2400,"sheet","0% 0%"],
- ["الساحر",2600,"sheet","50% 0%"],
- ["الأسد",2000,"sheet","100% 0%"],
- ["الذئب",1800,"sheet","0% 100%"]];
+ ["التنين الأزرق",3000,"dragon","center","fire","نفس النار: بيضرب مرتين 🔥"],
+ ["الفارس",2400,"sheet","0% 0%","shield","الدرع: بيحميك من الخسارة مرة 🛡️"],
+ ["الساحر",2600,"sheet","50% 0%","bolt","الصاعقة: بتضعف وحش كايبا 700 ⚡"],
+ ["الأسد",2000,"sheet","100% 0%","roar","الزئير: بينقص قوة كايبا 500 🦁"],
+ ["الذئب",1800,"sheet","0% 100%","speed","هجوم خاطف: +800 قوة 🐺"]];
 let hand=document.getElementById("hand");
 cards.forEach(c=>{
  let d=document.createElement("div");d.className="card";
  d.innerHTML='<div class="pic '+c[2]+'" style="background-position:'+c[3]+'"></div>'+c[0]+"<br>"+c[1];
- d.onclick=()=>{if(!myTurn)return;myAtk=c[1];
+ d.onclick=()=>{if(!myTurn)return;myAtk=c[1];power=c[4];shield=(power=="shield");
+  if(power=="bolt")enemyAtk-=700;
+  if(power=="roar")enemyAtk-=500;
+  if(power=="speed")myAtk+=800;
   let m=document.getElementById("myMonster");
   m.className="monster "+c[2];m.style.backgroundPosition=c[3];m.style.visibility="visible";
-  burst();sound(180,.35);msg("يوغي استدعى "+c[0]+"! دوس هجوم ناري");};
+  void m.offsetWidth;m.classList.add("rise");
+  burst();rumble();fireSound(1.2);
+  if(navigator.vibrate)navigator.vibrate([80,50,160]);
+  msg(c[0]+" طلع من تحت الأرض! قوته الخاصة: "+c[5]);};
  hand.appendChild(d);
 });
 function msg(t){document.getElementById("msg").textContent=t}
 function update(){document.getElementById("pLP").textContent=pLP;document.getElementById("eLP").textContent=eLP}
-function sound(f,t){
- try{let a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();
- o.type="sawtooth";o.frequency.setValueAtTime(f,a.currentTime);
- o.frequency.exponentialRampToValueAtTime(40,a.currentTime+t);
- g.gain.setValueAtTime(.25,a.currentTime);g.gain.exponentialRampToValueAtTime(.01,a.currentTime+t);
- o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+t);}catch(e){}
+let AC;
+function audio(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();return AC}
+function fireSound(t){
+ try{let a=audio(),len=a.sampleRate*t,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+ let src=a.createBufferSource();src.buffer=buf;
+ let f=a.createBiquadFilter();f.type="lowpass";
+ f.frequency.setValueAtTime(400,a.currentTime);
+ f.frequency.exponentialRampToValueAtTime(3800,a.currentTime+t*.35);
+ f.frequency.exponentialRampToValueAtTime(180,a.currentTime+t);
+ let g=a.createGain();g.gain.setValueAtTime(.001,a.currentTime);
+ g.gain.exponentialRampToValueAtTime(.7,a.currentTime+t*.3);
+ g.gain.exponentialRampToValueAtTime(.01,a.currentTime+t);
+ src.connect(f);f.connect(g);g.connect(a.destination);src.start();}catch(e){}
+}
+function rumble(){
+ try{let a=audio(),o=a.createOscillator(),g=a.createGain();
+ o.type="sine";o.frequency.setValueAtTime(75,a.currentTime);
+ o.frequency.exponentialRampToValueAtTime(32,a.currentTime+1.1);
+ g.gain.setValueAtTime(.6,a.currentTime);g.gain.exponentialRampToValueAtTime(.01,a.currentTime+1.1);
+ o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+1.1);}catch(e){}
+}
+function hit(times){
+ let m=document.getElementById("myMonster"),e=document.getElementById("enemyMonster"),b=document.getElementById("beam"),bo=document.getElementById("boom");
+ m.classList.add("lunge");fireSound(1);
+ setTimeout(()=>{b.style.height=(innerHeight*.32)+"px"},190);
+ setTimeout(()=>{b.style.height="0";bo.style.fontSize="145px";e.classList.add("shake","flash");burst();rumble();
+  if(navigator.vibrate)navigator.vibrate(220);},440);
+ setTimeout(()=>{bo.style.fontSize="0";m.classList.remove("lunge");e.classList.remove("shake","flash");
+  if(times>1)setTimeout(()=>hit(times-1),250);},920);
 }
 function attack(){
  if(!myTurn)return;
  if(myAtk==0){msg("استدعي وحش الأول يا يوغي!");return}
  myTurn=false;
- let m=document.getElementById("myMonster"),e=document.getElementById("enemyMonster"),b=document.getElementById("beam"),bo=document.getElementById("boom");
- m.classList.add("lunge");sound(700,.5);
- setTimeout(()=>{b.style.height=(innerHeight*.34)+"px";b.style.top="20%";},200);
+ hit(power=="fire"?2:1);
+ let dmg=myAtk-enemyAtk;
+ if(power=="fire"&&dmg>0)dmg*=2;
  setTimeout(()=>{
-  b.style.height="0";bo.style.fontSize="150px";e.classList.add("shake","flash");burst();sound(90,.7);
-  if(navigator.vibrate)navigator.vibrate(200);
- },450);
- setTimeout(()=>{bo.style.fontSize="0";m.classList.remove("lunge");e.classList.remove("shake","flash")},950);
- if(myAtk>enemyAtk){eLP-=myAtk-enemyAtk;msg("🔥 كسرت وحش كايبا بالنار!")}
- else if(myAtk<enemyAtk){pLP-=enemyAtk-myAtk;msg("😖 كايبا كسر وحشك!")}
- else msg("تعادل!");
- update();
- if(eLP<=0){msg("🏆 يوغي كسب المبارزة!");return}
- if(pLP<=0){msg("💀 كايبا كسب... حاول تاني");return}
- setTimeout(enemyTurn,1500);
+  if(dmg>0){eLP-=dmg;msg("🔥 كسرت وحش كايبا! خسر "+dmg)}
+  else if(dmg<0){
+   if(shield){shield=false;msg("🛡️ درع الفارس حماك! ما خسرتش حاجة")}
+   else{pLP+=dmg;msg("😖 كايبا كسر وحشك! خسرت "+(-dmg))}}
+  else msg("تعادل!");
+  update();
+  if(eLP<=0){msg("🏆 يوغي كسب المبارزة!");burst();return}
+  if(pLP<=0){msg("💀 كايبا كسب... حاول تاني");return}
+  setTimeout(enemyTurn,1400);
+ },power=="fire"?2100:1000);
 }
 function enemyTurn(){
  let opts=[[1800,"0% 100%"],[2200,"100% 0%"],[2500,"50% 100%"],[2800,"50% 0%"],[3200,"100% 100%"]];
  let o=opts[Math.floor(Math.random()*5)];enemyAtk=o[0];
- let e=document.getElementById("enemyMonster");e.style.backgroundPosition=o[1];e.classList.add("flash");
- setTimeout(()=>e.classList.remove("flash"),350);
+ let e=document.getElementById("enemyMonster");e.style.backgroundPosition=o[1];
+ e.classList.remove("rise");void e.offsetWidth;e.classList.add("rise");
+ rumble();fireSound(.8);
  msg("كايبا استدعى وحش قوة "+enemyAtk+"! دورك يا يوغي");
- myTurn=true;
+ myTurn=true;myAtk=0;power="";
 }
 let cv=document.getElementById("fire"),ctx=cv.getContext("2d"),ps=[];
 function size(){cv.width=innerWidth;cv.height=innerHeight}
 size();addEventListener("resize",size);
-function spark(big){ps.push({x:Math.random()*cv.width,y:big?cv.height*.35:cv.height+10,r:big?4+Math.random()*7:2+Math.random()*5,v:1.5+Math.random()*3.5,d:(Math.random()-.5)*1.6,l:1})}
-function burst(){for(let i=0;i<70;i++)spark(true)}
+function spark(big){ps.push({x:big?cv.width/2+(Math.random()-.5)*220:Math.random()*cv.width,y:big?cv.height*.32:cv.height+10,r:big?4+Math.random()*7:2+Math.random()*5,v:1.5+Math.random()*3.5,d:(Math.random()-.5)*1.8,l:1})}
+function burst(){for(let i=0;i<80;i++)spark(true)}
 setInterval(()=>spark(false),45);
 (function loop(){
  ctx.clearRect(0,0,cv.width,cv.height);
