@@ -6,113 +6,84 @@
 <title>التنين المجسم</title>
 <style>
 body{margin:0;background:#050510;color:#fff;font-family:sans-serif;text-align:center;overflow:hidden}
-#msg{position:fixed;top:10px;left:0;right:0;font-size:20px;color:#ffd700;text-shadow:2px 2px #000;z-index:3}
-#btns{position:fixed;bottom:18px;left:0;right:0;z-index:3}
-button{background:linear-gradient(#f60,#c00);color:#fff;border:0;border-radius:12px;padding:14px 26px;font-size:19px;margin:4px;box-shadow:0 0 22px #f60}
-canvas{display:block}
+#msg{position:fixed;top:12px;left:0;right:0;font-size:20px;color:#ffd700;text-shadow:2px 2px #000;z-index:3}
+#btns{position:fixed;bottom:20px;left:0;right:0;z-index:3}
+button{background:linear-gradient(#f60,#c00);color:#fff;border:0;border-radius:12px;padding:15px 24px;font-size:19px;margin:4px;box-shadow:0 0 22px #f60}
+canvas{display:block;touch-action:none}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
-<div id="msg">اسحب بصوبعك عشان تلف حوالين التنين</div>
+<div id="msg">دوس استدعاء، واسحب بصوبعك تلف حوالين التنين</div>
 <div id="btns">
 <button onclick="summon()">🐉 استدعاء من تحت الأرض</button>
 <button onclick="attack()">🔥 نفس النار</button>
 </div>
+<canvas id="c"></canvas>
 <script>
-let scene=new THREE.Scene();
-scene.background=new THREE.Color(0x050510);
-scene.fog=new THREE.Fog(0x050510,18,42);
-let camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);
-let renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;
-document.body.appendChild(renderer.domElement);
+let cv=document.getElementById("c"),ctx=cv.getContext("2d");
+function size(){cv.width=innerWidth;cv.height=innerHeight}
+size();addEventListener("resize",size);
 
-scene.add(new THREE.AmbientLight(0x8899ff,.55));
-let sun=new THREE.DirectionalLight(0xffffff,1.1);
-sun.position.set(6,12,6);sun.castShadow=true;scene.add(sun);
-let fireLight=new THREE.PointLight(0xff6600,1.6,16);
-fireLight.position.set(0,1.2,3.4);scene.add(fireLight);
-
-// الحلبة
-let arena=new THREE.Mesh(
- new THREE.CylinderGeometry(6.4,7,.7,48),
- new THREE.MeshStandardMaterial({color:0x2a2a44,roughness:.35,metalness:.65}));
-arena.position.y=-.35;arena.receiveShadow=true;scene.add(arena);
-[5.6,4.2,2.6].forEach((r,i)=>{
- let ring=new THREE.Mesh(
-  new THREE.TorusGeometry(r,.055,10,80),
-  new THREE.MeshBasicMaterial({color:i==1?0xff6600:0x29b6f6}));
- ring.rotation.x=Math.PI/2;ring.position.y=.03;scene.add(ring);
+let angle=.6,drag=false,lx=0;
+addEventListener("pointerdown",e=>{drag=true;lx=e.clientX});
+addEventListener("pointerup",()=>drag=false);
+addEventListener("pointermove",e=>{
+ if(!drag)return;
+ angle+=(e.clientX-lx)*.01;lx=e.clientX;
 });
-for(let i=0;i<12;i++){
- let a=i/12*Math.PI*2;
- let pillar=new THREE.Mesh(
-  new THREE.CylinderGeometry(.16,.22,3.4,10),
-  new THREE.MeshStandardMaterial({color:0x444466,metalness:.7,roughness:.3}));
- pillar.position.set(Math.cos(a)*7.6,1.7,Math.sin(a)*7.6);
- scene.add(pillar);
- let orb=new THREE.Mesh(new THREE.SphereGeometry(.24,14,14),
-  new THREE.MeshBasicMaterial({color:0xff7700}));
- orb.position.set(Math.cos(a)*7.6,3.65,Math.sin(a)*7.6);
- scene.add(orb);
+
+let rise=-7,rising=false,attacking=0,clock=0;
+function summon(){
+ rise=-7;rising=true;fireSound(1.6);
+ if(navigator.vibrate)navigator.vibrate([90,60,220]);
+ document.getElementById("msg").textContent="التنين الأزرق طالع من تحت الأرض! 🐉";
+}
+function attack(){
+ if(rise<-.2){summon();return}
+ attacking=100;fireSound(1.5);
+ if(navigator.vibrate)navigator.vibrate(250);
+ document.getElementById("msg").textContent="🔥 نفس النار!";
 }
 
-// التنين المجسم
-let dragon=new THREE.Group();
-let skin=new THREE.MeshStandardMaterial({color:0xdfe9ff,roughness:.32,metalness:.25});
-let blue=new THREE.MeshStandardMaterial({color:0x2f6fe4,roughness:.3,metalness:.35});
-function part(geo,mat,x,y,z,rx,ry,rz){
- let m=new THREE.Mesh(geo,mat);
- m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);
- m.castShadow=true;dragon.add(m);return m;
+let AC;
+function fireSound(t){
+ try{
+  if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state=="suspended")AC.resume();
+  let len=AC.sampleRate*t,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  let src=AC.createBufferSource();src.buffer=buf;
+  let f=AC.createBiquadFilter();f.type="lowpass";
+  f.frequency.setValueAtTime(350,AC.currentTime);
+  f.frequency.exponentialRampToValueAtTime(4200,AC.currentTime+t*.35);
+  f.frequency.exponentialRampToValueAtTime(160,AC.currentTime+t);
+  let g=AC.createGain();g.gain.setValueAtTime(.001,AC.currentTime);
+  g.gain.exponentialRampToValueAtTime(.85,AC.currentTime+t*.3);
+  g.gain.exponentialRampToValueAtTime(.01,AC.currentTime+t);
+  src.connect(f);f.connect(g);g.connect(AC.destination);src.start();
+ }catch(e){}
 }
-let body=part(new THREE.SphereGeometry(1.15,28,22),skin,0,1.75,0);
-body.scale.set(1,.92,1.55);
-// رقبة من قطع
-for(let i=0;i<4;i++)
- part(new THREE.SphereGeometry(.52-i*.055,18,14),skin,0,2.25+i*.42,.95+i*.34);
-// الراس
-let head=new THREE.Group();head.position.set(0,4.15,2.45);dragon.add(head);
-let skull=new THREE.Mesh(new THREE.SphereGeometry(.52,22,18),skin);
-skull.scale.set(.85,.8,1.25);skull.castShadow=true;head.add(skull);
-let snout=new THREE.Mesh(new THREE.ConeGeometry(.34,.95,16),skin);
-snout.rotation.x=Math.PI/2;snout.position.set(0,-.08,.78);head.add(snout);
-let jaw=new THREE.Mesh(new THREE.ConeGeometry(.25,.8,14),blue);
-jaw.rotation.x=Math.PI/2;jaw.position.set(0,-.34,.62);head.add(jaw);
-[-1,1].forEach(s=>{
- let eye=new THREE.Mesh(new THREE.SphereGeometry(.1,12,12),
-  new THREE.MeshBasicMaterial({color:0x33ccff}));
- eye.position.set(.34*s,.16,.38);head.add(eye);
- let horn=new THREE.Mesh(new THREE.ConeGeometry(.11,.85,10),blue);
- horn.position.set(.3*s,.48,-.25);horn.rotation.x=-.75;horn.rotation.z=-.3*s;head.add(horn);
- for(let t=0;t<4;t++){
-  let tooth=new THREE.Mesh(new THREE.ConeGeometry(.045,.2,8),
-   new THREE.MeshBasicMaterial({color:0xffffff}));
-  tooth.rotation.x=Math.PI;tooth.position.set(.17*s,-.3,.35+t*.22);head.add(tooth);
- }
-});
-// شوك الضهر
-for(let i=0;i<7;i++)
- part(new THREE.ConeGeometry(.17,.62,10),blue,0,2.65-i*.13,1.05-i*.48,-.35,0,0);
-// الجناحات
-let wings=[];
-[-1,1].forEach(s=>{
- let wing=new THREE.Group();wing.position.set(.75*s,2.55,.35);dragon.add(wing);
- let shape=new THREE.Shape();
- shape.moveTo(0,0);shape.lineTo(2.9*s,1.25);shape.lineTo(2.25*s,.15);
- shape.lineTo(3.05*s,-.55);shape.lineTo(1.35*s,-.75);shape.lineTo(0,-.45);shape.lineTo(0,0);
- let membrane=new THREE.Mesh(new THREE.ShapeGeometry(shape),
-  new THREE.MeshStandardMaterial({color:0x7fb2ff,side:THREE.DoubleSide,transparent:true,opacity:.88,roughness:.4}));
- membrane.castShadow=true;wing.add(membrane);
- let bone=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,3.2,10),blue);
- bone.rotation.z=s*1.18;bone.position.set(1.35*s,.58,0);wing.add(bone);
- wings.push({wing,s});
-});
-// الرجلين والمخالب
-[[-.72,.75],[.72,.75],[-.78,-.85],[.78,-.85]].forEach(p=>{
- part(new THREE.CylinderGeometry(.3,.22,1.35,14),skin,p[0],.78,p[1]);
- part(new THREE.SphereGeometry(.34,14,12),skin,p[0],.18,p[1]+.12);
- for(let c=-1;c<=1;c++)
-  part(new THREE.ConeGeometry(.07,.42,8),blue,p[0]+c*.2,.12
+
+// تحويل نقطة في الفراغ لنقطة على الشاشة
+function proj(x,y,z){
+ let ca=Math.cos(angle),sa=Math.sin(angle);
+ let rx=x*ca-z*sa,rz=x*sa+z*ca;
+ let scale=Math.min(cv.width,cv.height)/11;
+ let depth=1+rz*.045;
+ return {x:cv.width/2+rx*scale/depth,
+         y:cv.height*.72-(y+rz*.22)*scale/depth,
+         s:scale/depth,z:rz};
+}
+function ball(x,y,z,r,c1,c2){
+ let p=proj(x,y,z),rad=r*p.s;
+ let g=ctx.createRadialGradient(p.x-rad*.35,p.y-rad*.4,rad*.1,p.x,p.y,rad);
+ g.addColorStop(0,c1);g.addColorStop(1,c2);
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,rad,0,7);ctx.fill();
+}
+function poly(points,color){
+ ctx.fillStyle=color;ctx.beginPath();
+ points.forEach((pt,i)=>{
+  let p=proj(pt[0],pt[1],pt[2]);
+  i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);
+ });
+ ctx
