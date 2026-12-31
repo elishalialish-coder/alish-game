@@ -3,66 +3,119 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>لعبة عليش</title>
+<title>يوغي ضد كايبا</title>
 <style>
-body{background:#0a1030;color:#fff;font-family:sans-serif;text-align:center;margin:0;padding:10px}
-.bar{background:#222;border-radius:10px;padding:8px;margin:6px;font-size:20px}
-#enemyMonster{font-size:90px;min-height:120px}
-#myMonster{min-height:220px}
-#myMonster img{width:230px;border-radius:15px;box-shadow:0 0 35px #29b6f6}
-#myMonster span{font-size:90px}
-.card{display:inline-block;background:linear-gradient(#7a4a00,#c9930a);border:2px solid gold;border-radius:10px;padding:8px 6px;margin:4px;width:62px;font-size:14px;cursor:pointer;vertical-align:top}
-.card b{font-size:30px;display:block}
-.card img{width:55px;height:55px;object-fit:cover;border-radius:6px;display:block;margin:auto}
-button{background:#c00;color:#fff;border:0;border-radius:12px;padding:14px 40px;font-size:22px;margin:8px}
-#msg{font-size:20px;color:#ffd700;min-height:30px}
-.shake{animation:s .4s}
-@keyframes s{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+*{box-sizing:border-box}
+body{margin:0;color:#fff;font-family:sans-serif;text-align:center;background:url(image_2.jpg) center/cover fixed;min-height:100vh;overflow-x:hidden}
+#shade{background:#0007;min-height:100vh;padding:8px;position:relative;z-index:2}
+#fire{position:fixed;inset:0;z-index:1;pointer-events:none}
+.bar{background:#000c;border:2px solid gold;border-radius:12px;padding:7px;margin:5px;font-size:20px;box-shadow:0 0 15px #f90}
+.row{display:flex;justify-content:space-between;align-items:flex-end}
+.player{width:92px;height:150px;background-image:url(image_1.jpg);background-size:200% 100%;border-radius:12px;box-shadow:0 0 22px #000}
+#yugi{background-position:0% 0}
+#kaiba{background-position:100% 0}
+.monster{width:190px;height:190px;margin:auto;border-radius:16px;background-color:#000;box-shadow:0 0 35px #29b6f6,0 0 70px #f60;animation:float 2.5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-13px)}}
+.sheet{background-image:url(image_3.jpg);background-size:300% 200%}
+.dragon{background-image:url(image.jpg);background-size:cover;background-position:center}
+#enemyMonster{width:150px;height:150px;box-shadow:0 0 35px #f00,0 0 70px #f60}
+#msg{font-size:20px;color:#ffd700;text-shadow:2px 2px #000,0 0 12px #f60;min-height:32px;margin:6px}
+.card{display:inline-block;width:66px;background:linear-gradient(#7a4a00,#c9930a);border:2px solid gold;border-radius:10px;padding:5px 3px;margin:3px;font-size:13px;cursor:pointer;vertical-align:top;box-shadow:0 0 10px #f90}
+.card .pic{height:56px;border-radius:6px;background-color:#000}
+button{background:linear-gradient(#f60,#c00);color:#fff;border:0;border-radius:12px;padding:14px 42px;font-size:22px;margin:8px;box-shadow:0 6px 0 #700,0 0 25px #f60}
+#beam{position:fixed;left:50%;top:52%;width:26px;height:0;margin-left:-13px;background:linear-gradient(#fff,#ff0,#f60,#f00);border-radius:20px;box-shadow:0 0 35px #f60,0 0 70px #f00;z-index:5;pointer-events:none;transition:height .18s}
+#boom{position:fixed;left:50%;top:24%;font-size:0;transform:translate(-50%,-50%);z-index:6;pointer-events:none;transition:font-size .25s}
+.shake{animation:s .45s}
+@keyframes s{20%{transform:translateX(-12px) rotate(-3deg)}60%{transform:translateX(12px) rotate(3deg)}}
+.lunge{animation:l .55s}
+@keyframes l{50%{transform:translateY(-70px) scale(1.16)}}
+.flash{animation:f .35s}
+@keyframes f{50%{filter:brightness(3) saturate(2)}}
 </style>
 </head>
 <body>
-<div class="bar">👹 العدو: <span id="eLP">4000</span></div>
-<div id="enemyMonster">👹</div>
-<div id="msg">اختار كارت تستدعيه</div>
-<div id="myMonster"></div>
-<div class="bar">🧑 عليش: <span id="pLP">4000</span></div>
+<canvas id="fire"></canvas>
+<div id="beam"></div>
+<div id="boom">💥</div>
+<div id="shade">
+<div class="bar">كايبا: <span id="eLP">4000</span></div>
+<div class="row"><div class="player" id="kaiba"></div><div class="monster sheet" id="enemyMonster" style="background-position:50% 100%"></div><div style="width:92px"></div></div>
+<div id="msg">يوغي، اختار كارت تستدعيه</div>
+<div class="row"><div style="width:92px"></div><div class="monster" id="myMonster" style="visibility:hidden"></div><div class="player" id="yugi"></div></div>
+<div class="bar">يوغي: <span id="pLP">4000</span></div>
 <div id="hand"></div>
-<button onclick="attack()">⚔️ هجوم</button>
+<button onclick="attack()">🔥 هجوم ناري</button>
+</div>
 <script>
 let pLP=4000,eLP=4000,myAtk=0,enemyAtk=2500,myTurn=true;
-let cards=[["🐉","التنين الأزرق",3000],["⚔️","الفارس",2400],["🧙","الساحر",2600],["🦁","الأسد",2000],["🐺","الذئب",1800]];
+let cards=[
+ ["التنين الأزرق",3000,"dragon","center"],
+ ["الفارس",2400,"sheet","0% 0%"],
+ ["الساحر",2600,"sheet","50% 0%"],
+ ["الأسد",2000,"sheet","100% 0%"],
+ ["الذئب",1800,"sheet","0% 100%"]];
 let hand=document.getElementById("hand");
-cards.forEach((c,i)=>{
+cards.forEach(c=>{
  let d=document.createElement("div");d.className="card";
- d.innerHTML=(i==0?'<img src="image.jpg">':"<b>"+c[0]+"</b>")+c[1]+"<br>"+c[2];
- d.onclick=()=>{if(!myTurn)return;myAtk=c[2];
-  document.getElementById("myMonster").innerHTML=i==0?'<img src="image.jpg">':"<span>"+c[0]+"</span>";
-  msg("استدعيت "+c[1]+"! دوس هجوم");};
+ d.innerHTML='<div class="pic '+c[2]+'" style="background-position:'+c[3]+'"></div>'+c[0]+"<br>"+c[1];
+ d.onclick=()=>{if(!myTurn)return;myAtk=c[1];
+  let m=document.getElementById("myMonster");
+  m.className="monster "+c[2];m.style.backgroundPosition=c[3];m.style.visibility="visible";
+  burst();sound(180,.35);msg("يوغي استدعى "+c[0]+"! دوس هجوم ناري");};
  hand.appendChild(d);
 });
 function msg(t){document.getElementById("msg").textContent=t}
-function update(){document.getElementById("pLP").textContent=pLP;
- document.getElementById("eLP").textContent=eLP}
+function update(){document.getElementById("pLP").textContent=pLP;document.getElementById("eLP").textContent=eLP}
+function sound(f,t){
+ try{let a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();
+ o.type="sawtooth";o.frequency.setValueAtTime(f,a.currentTime);
+ o.frequency.exponentialRampToValueAtTime(40,a.currentTime+t);
+ g.gain.setValueAtTime(.25,a.currentTime);g.gain.exponentialRampToValueAtTime(.01,a.currentTime+t);
+ o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+t);}catch(e){}
+}
 function attack(){
  if(!myTurn)return;
- if(myAtk==0){msg("استدعي وحش الأول!");return}
+ if(myAtk==0){msg("استدعي وحش الأول يا يوغي!");return}
  myTurn=false;
- let e=document.getElementById("enemyMonster");
- e.classList.add("shake");setTimeout(()=>e.classList.remove("shake"),400);
- if(myAtk>enemyAtk){eLP-=myAtk-enemyAtk;msg("💥 كسرت وحش العدو!")}
- else if(myAtk<enemyAtk){pLP-=enemyAtk-myAtk;msg("😖 وحشك اتكسر!")}
+ let m=document.getElementById("myMonster"),e=document.getElementById("enemyMonster"),b=document.getElementById("beam"),bo=document.getElementById("boom");
+ m.classList.add("lunge");sound(700,.5);
+ setTimeout(()=>{b.style.height=(innerHeight*.34)+"px";b.style.top="20%";},200);
+ setTimeout(()=>{
+  b.style.height="0";bo.style.fontSize="150px";e.classList.add("shake","flash");burst();sound(90,.7);
+  if(navigator.vibrate)navigator.vibrate(200);
+ },450);
+ setTimeout(()=>{bo.style.fontSize="0";m.classList.remove("lunge");e.classList.remove("shake","flash")},950);
+ if(myAtk>enemyAtk){eLP-=myAtk-enemyAtk;msg("🔥 كسرت وحش كايبا بالنار!")}
+ else if(myAtk<enemyAtk){pLP-=enemyAtk-myAtk;msg("😖 كايبا كسر وحشك!")}
  else msg("تعادل!");
  update();
- if(eLP<=0){msg("🏆 انت كسبت المبارزة!");return}
- if(pLP<=0){msg("💀 خسرت... حاول تاني");return}
- setTimeout(enemyTurn,1200);
+ if(eLP<=0){msg("🏆 يوغي كسب المبارزة!");return}
+ if(pLP<=0){msg("💀 كايبا كسب... حاول تاني");return}
+ setTimeout(enemyTurn,1500);
 }
 function enemyTurn(){
- enemyAtk=[1800,2200,2500,2800,3200][Math.floor(Math.random()*5)];
- document.getElementById("enemyMonster").textContent=["👹","🔥","🦂","👺","🐲"][Math.floor(Math.random()*5)];
- msg("العدو استدعى وحش قوة "+enemyAtk+"! دورك");
+ let opts=[[1800,"0% 100%"],[2200,"100% 0%"],[2500,"50% 100%"],[2800,"50% 0%"],[3200,"100% 100%"]];
+ let o=opts[Math.floor(Math.random()*5)];enemyAtk=o[0];
+ let e=document.getElementById("enemyMonster");e.style.backgroundPosition=o[1];e.classList.add("flash");
+ setTimeout(()=>e.classList.remove("flash"),350);
+ msg("كايبا استدعى وحش قوة "+enemyAtk+"! دورك يا يوغي");
  myTurn=true;
 }
+let cv=document.getElementById("fire"),ctx=cv.getContext("2d"),ps=[];
+function size(){cv.width=innerWidth;cv.height=innerHeight}
+size();addEventListener("resize",size);
+function spark(big){ps.push({x:Math.random()*cv.width,y:big?cv.height*.35:cv.height+10,r:big?4+Math.random()*7:2+Math.random()*5,v:1.5+Math.random()*3.5,d:(Math.random()-.5)*1.6,l:1})}
+function burst(){for(let i=0;i<70;i++)spark(true)}
+setInterval(()=>spark(false),45);
+(function loop(){
+ ctx.clearRect(0,0,cv.width,cv.height);
+ ps=ps.filter(p=>p.l>0);
+ ps.forEach(p=>{p.y-=p.v;p.x+=p.d;p.l-=.012;
+  ctx.beginPath();ctx.arc(p.x,p.y,p.r*p.l,0,7);
+  ctx.fillStyle="rgba(255,"+Math.floor(90+130*p.l)+",0,"+(p.l*.85)+")";
+  ctx.shadowBlur=18;ctx.shadowColor="#f60";ctx.fill();});
+ requestAnimationFrame(loop);
+})();
 </script>
 </body>
 </html>
