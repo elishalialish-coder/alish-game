@@ -7,9 +7,13 @@
 <style>
 body{background:#0a1030;color:#fff;font-family:sans-serif;text-align:center;margin:0;padding:10px}
 .bar{background:#222;border-radius:10px;padding:8px;margin:6px;font-size:20px}
-#enemyMonster,#myMonster{font-size:90px;min-height:120px}
-.card{display:inline-block;background:linear-gradient(#7a4a00,#c9930a);border:2px solid gold;border-radius:10px;padding:10px 6px;margin:4px;width:62px;font-size:14px;cursor:pointer}
+#enemyMonster{font-size:90px;min-height:120px}
+#myMonster{min-height:220px}
+#myMonster img{width:230px;border-radius:15px;box-shadow:0 0 35px #29b6f6}
+#myMonster span{font-size:90px}
+.card{display:inline-block;background:linear-gradient(#7a4a00,#c9930a);border:2px solid gold;border-radius:10px;padding:8px 6px;margin:4px;width:62px;font-size:14px;cursor:pointer;vertical-align:top}
 .card b{font-size:30px;display:block}
+.card img{width:55px;height:55px;object-fit:cover;border-radius:6px;display:block;margin:auto}
 button{background:#c00;color:#fff;border:0;border-radius:12px;padding:14px 40px;font-size:22px;margin:8px}
 #msg{font-size:20px;color:#ffd700;min-height:30px}
 .shake{animation:s .4s}
@@ -28,11 +32,11 @@ button{background:#c00;color:#fff;border:0;border-radius:12px;padding:14px 40px;
 let pLP=4000,eLP=4000,myAtk=0,enemyAtk=2500,myTurn=true;
 let cards=[["🐉","التنين الأزرق",3000],["⚔️","الفارس",2400],["🧙","الساحر",2600],["🦁","الأسد",2000],["🐺","الذئب",1800]];
 let hand=document.getElementById("hand");
-cards.forEach(c=>{
+cards.forEach((c,i)=>{
  let d=document.createElement("div");d.className="card";
- d.innerHTML="<b>"+c[0]+"</b>"+c[1]+"<br>"+c[2];
+ d.innerHTML=(i==0?'<img src="image.jpg">':"<b>"+c[0]+"</b>")+c[1]+"<br>"+c[2];
  d.onclick=()=>{if(!myTurn)return;myAtk=c[2];
-  document.getElementById("myMonster").textContent=c[0];
+  document.getElementById("myMonster").innerHTML=i==0?'<img src="image.jpg">':"<span>"+c[0]+"</span>";
   msg("استدعيت "+c[1]+"! دوس هجوم");};
  hand.appendChild(d);
 });
